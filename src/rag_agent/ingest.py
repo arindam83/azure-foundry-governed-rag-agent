@@ -1,3 +1,5 @@
+"""Ingestion command: upload Markdown sources and build the Azure AI Search index."""
+
 from __future__ import annotations
 
 import argparse
@@ -8,6 +10,7 @@ from .settings import Settings
 
 
 def main() -> None:
+    """Upload source Markdown when requested, then chunk and index it in Azure Search."""
     parser = argparse.ArgumentParser(description="Upload synthetic policy docs and build the Search vector index.")
     parser.add_argument("--docs", default="docs", help="Folder containing Markdown source documents")
     parser.add_argument("--skip-upload", action="store_true", help="Index Markdown files already present in Blob Storage")

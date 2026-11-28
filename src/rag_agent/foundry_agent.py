@@ -1,3 +1,5 @@
+"""Foundry Agent Service runner with local Search and cost function tools."""
+
 from __future__ import annotations
 
 import argparse

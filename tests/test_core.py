@@ -1,3 +1,5 @@
+"""Unit tests for deterministic chunking, cost, citation, and prompt-injection guards."""
+
 import re
 
 from rag_agent.core import chunk_markdown, estimate_monthly_cost, make_document_id

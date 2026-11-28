@@ -1,3 +1,9 @@
+"""Environment-backed configuration for Azure endpoints and model deployments.
+
+Settings are loaded from .env for local development and from process environment
+variables in deployed Azure environments.
+"""
+
 from __future__ import annotations
 
 import os
@@ -11,6 +17,8 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
+    """Validated Azure service endpoints and POC model configuration."""
+
     managed_identity_client_id: str
     foundry_project_endpoint: str
     storage_account_url: str
@@ -27,6 +35,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        """Load and validate deployment settings; reject missing or malformed endpoints."""
         required = {
             "AZURE_STORAGE_ACCOUNT_URL": os.getenv("AZURE_STORAGE_ACCOUNT_URL", ""),
             "AZURE_SEARCH_ENDPOINT": os.getenv("AZURE_SEARCH_ENDPOINT", ""),

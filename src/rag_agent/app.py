@@ -22,8 +22,12 @@ from .settings import Settings
 app = FastAPI(title="Architecture Policy RAG", version="0.1.0")
 logger = logging.getLogger(__name__)
 
+"""FastAPI HTTP interface for grounded RAG and deterministic cost estimates."""
+
 
 class AskRequest(BaseModel):
+    """Validated JSON request body for the RAG endpoint."""
+
     # FastAPI parses the incoming JSON into this model and returns HTTP 422
     # automatically if the question is missing, too short, or too long.
     question: str = Field(min_length=3, max_length=4000)

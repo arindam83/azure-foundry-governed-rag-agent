@@ -1,3 +1,5 @@
+"""Azure SDK clients, hybrid retrieval, ingestion, and safety helpers."""
+
 from __future__ import annotations
 
 import os
@@ -26,11 +28,13 @@ from .settings import Settings
 
 
 def build_credential(settings: Settings | None = None) -> DefaultAzureCredential:
+    """Build Entra credential; prefer an explicit managed identity client ID."""
     client_id = settings.managed_identity_client_id if settings else os.getenv("AZURE_CLIENT_ID", "")
     return DefaultAzureCredential(managed_identity_client_id=client_id or None)
 
 
 def build_model_client(settings: Settings, credential: DefaultAzureCredential) -> AzureOpenAI:
+    """Create an Azure OpenAI-compatible client using a bearer-token provider."""
     token_provider = get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
     return AzureOpenAI(
         azure_endpoint=settings.model_endpoint,
@@ -40,6 +44,7 @@ def build_model_client(settings: Settings, credential: DefaultAzureCredential) -
 
 
 def ensure_search_index(settings: Settings, credential: DefaultAzureCredential) -> None:
+    """Create or update the search index configuration."""
     index_client = SearchIndexClient(settings.search_endpoint, credential)
     fields = [
         SimpleField(name="id", type=SearchFieldDataType.String, key=True),
@@ -62,6 +67,7 @@ def ensure_search_index(settings: Settings, credential: DefaultAzureCredential) 
 
 
 def upload_local_documents(settings: Settings, credential: DefaultAzureCredential, docs_dir: str) -> int:
+    """Upload local markdown documents to the blob storage."""
     service = BlobServiceClient(account_url=settings.storage_account_url, credential=credential)
     container = service.get_container_client(settings.source_container)
     uploaded = 0
@@ -74,11 +80,13 @@ def upload_local_documents(settings: Settings, credential: DefaultAzureCredentia
 
 
 def embed_text(client: AzureOpenAI, deployment: str, text: str) -> list[float]:
+    """Create an embedding for the given text using the specified model deployment."""
     response = client.embeddings.create(model=deployment, input=text)
     return response.data[0].embedding
 
 
 def ingest_blob_documents(settings: Settings, credential: DefaultAzureCredential, docs_dir: str) -> int:
+    """Ingest documents from blob storage into the search index."""
     from .core import chunk_markdown
 
     service = BlobServiceClient(account_url=settings.storage_account_url, credential=credential)
@@ -118,6 +126,7 @@ def ingest_blob_documents(settings: Settings, credential: DefaultAzureCredential
 
 
 def retrieve(settings: Settings, credential: DefaultAzureCredential, query: str, top: int = 5) -> list[dict[str, object]]:
+    """Retrieve documents from the search index using a vector similarity query."""
     model_client = build_model_client(settings, credential)
     query_vector = embed_text(model_client, settings.embedding_deployment, query)
     search = SearchClient(settings.search_endpoint, settings.search_index, credential)

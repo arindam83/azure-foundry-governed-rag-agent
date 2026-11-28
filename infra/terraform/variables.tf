@@ -26,7 +26,6 @@ variable "location" {
   default     = "centralus"
 }
 
-
 variable "resource_group_name" {
   description = "Optional resource group name. A unique name is generated when null."
   type        = string
@@ -56,4 +55,15 @@ variable "budget_alert_emails" {
   type        = list(string)
   default     = []
   sensitive   = true
+}
+
+variable "allowed_locations" {
+  description = "Azure regions allowed by the POC resource-group policy."
+  type        = list(string)
+  default     = ["centralus"]
+
+  validation {
+    condition     = length(var.allowed_locations) > 0
+    error_message = "allowed_locations must contain at least one Azure region."
+  }
 }

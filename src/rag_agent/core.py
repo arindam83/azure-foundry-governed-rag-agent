@@ -1,3 +1,9 @@
+"""Shared data preparation and deterministic cost-estimation helpers.
+
+This module intentionally contains no Azure SDK calls so chunking and POC cost
+calculation remain easy to test and reuse across ingestion and API paths.
+"""
+
 from __future__ import annotations
 
 import re
@@ -7,6 +13,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Chunk:
+    """One normalized source chunk ready for Search indexing."""
     source: str
     index: int
     content: str

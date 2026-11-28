@@ -9,8 +9,15 @@ from azure.search.documents.models import VectorizedQuery
 from rag_agent.azure_services import build_credential, build_model_client
 from rag_agent.settings import Settings
 
+"""Retrieval-only evaluation for the synthetic policy corpus.
+
+Reports Recall@5, MRR@5, and expected-term coverage. It does not measure model
+answer groundedness or Azure Foundry content-filter behavior.
+"""
+
 
 def main() -> None:
+    """Run vector/hybrid retrieval for each golden question and print aggregate metrics."""
     settings = Settings.from_env()
     credential = build_credential(settings)
     cases = [json.loads(line) for line in Path("evaluation/golden_questions.jsonl").read_text(encoding="utf-8").splitlines()]

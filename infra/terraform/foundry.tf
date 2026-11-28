@@ -30,6 +30,8 @@ resource "azurerm_cognitive_deployment" "chat" {
     name     = "GlobalStandard"
     capacity = 1
   }
+
+  rai_policy_name = "Microsoft.DefaultV2"
 }
 
 resource "azurerm_cognitive_deployment" "embeddings" {
