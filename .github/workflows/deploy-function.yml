@@ -1,0 +1,38 @@
+name: Deploy hosted tool Function App
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'functionapp/**'
+      - '.github/workflows/deploy-function.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Azure Functions Core Tools dependencies
+        run: |
+          cd functionapp
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Publish to Azure Function App
+        uses: Azure/functions-action@v1
+        with:
+          app-name: func-ragagentdev-d6oj3-tools
+          package: functionapp
+          publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
