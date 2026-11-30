@@ -115,3 +115,8 @@ def main(message: func.QueueMessage, output: func.Out[str]) -> None:
         return
 
     output.set(json.dumps({"request_id": request.get("id"), "error": "unsupported_function"}))
+
+
+def health(req: func.HttpRequest) -> func.HttpResponse:
+    """Return a simple HTTP health response for deployment diagnostics."""
+    return func.HttpResponse("hosted-tool-worker healthy", status_code=200)
